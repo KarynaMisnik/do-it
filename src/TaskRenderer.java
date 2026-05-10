@@ -13,6 +13,12 @@ import java.awt.*;
 public class TaskRenderer extends JCheckBox implements ListCellRenderer<Task> {
     private static final Font FONT = new Font("Roboto", Font.PLAIN, 32);
 
+    public TaskRenderer() {
+        setIcon(new CheckBoxIcon(false));
+        setSelectedIcon(new CheckBoxIcon(true));
+        setIconTextGap(12);
+    }
+
     @Override
     public Component getListCellRendererComponent(
             JList<? extends Task> list,
@@ -24,7 +30,9 @@ public class TaskRenderer extends JCheckBox implements ListCellRenderer<Task> {
         setText(task.getTitle());
         setSelected(task.isDone());
         setFont(FONT);
-        setBorder(new EmptyBorder(6, 6, 6, 6));
+
+        setBorder(new EmptyBorder(20, 20, 20, 20));
+        setIconTextGap(12);
 
         if (task.isDone()) {
             setText("<html><strike>" + task.getTitle() + "</strike></html>");
