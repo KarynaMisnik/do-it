@@ -16,6 +16,8 @@ public class TaskManager {
     public TaskManager() {
         factory = new Configuration()
                 .configure("hibernate.cfg.xml")
+                .setProperty("hibernate.connection.username", System.getenv("DB_USERNAME"))
+                .setProperty("hibernate.connection.password", System.getenv("DB_PASSWORD"))
                 .addAnnotatedClass(Task.class)
                 .addAnnotatedClass(User.class)
                 .addAnnotatedClass(Category.class)
