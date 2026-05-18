@@ -9,6 +9,12 @@ public class TaskRenderer extends JCheckBox implements ListCellRenderer<Task> {
 
         private static final Font FONT = new Font("Roboto", Font.PLAIN, 24);
 
+        public TaskRenderer() {
+                setIcon(new CheckBoxIcon(false));
+                setSelectedIcon(new CheckBoxIcon(true));
+                setIconTextGap(12);
+        }
+
         @Override
         public Component getListCellRendererComponent(
                         JList<? extends Task> list,
