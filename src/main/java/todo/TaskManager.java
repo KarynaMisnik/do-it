@@ -2,7 +2,7 @@ package todo;
 
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.cfg.Configuration;
+import todo.config.HibernateUtil;
 
 import todo.Category;
 
@@ -11,19 +11,11 @@ import java.util.List;
 
 public class TaskManager {
 
-    private SessionFactory factory;
+    private final SessionFactory factory;
 
     public TaskManager() {
-        factory = new Configuration()
-                .configure("hibernate.cfg.xml")
-                .setProperty("hibernate.connection.username", System.getenv("DB_USERNAME"))
-                .setProperty("hibernate.connection.password", System.getenv("DB_PASSWORD"))
-                .addAnnotatedClass(Task.class)
-                .addAnnotatedClass(User.class)
-                .addAnnotatedClass(Category.class)
-                .addAnnotatedClass(Comment.class)
-                .addAnnotatedClass(Priority.class)
-                .buildSessionFactory();
+
+        factory = HibernateUtil.getSessionFactory();
 
     }
 

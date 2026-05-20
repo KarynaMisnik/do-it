@@ -2,6 +2,9 @@ package todo;
 
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import todo.config.HibernateUtil;
 
 public class TodoApp {
 
@@ -16,8 +19,14 @@ public class TodoApp {
 
         JFrame frame = new JFrame("Todo App (JPA Hibernate CRUD)");
         frame.setSize(800, 800);
-        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setLayout(new BorderLayout());
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                HibernateUtil.shutdown();
+            }
+        });
 
         // =========================
         // READ FROM DB
