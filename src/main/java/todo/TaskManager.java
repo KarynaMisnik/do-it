@@ -3,9 +3,8 @@ package todo;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import todo.config.HibernateUtil;
-
+import org.hibernate.Transaction;
 import todo.Category;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -130,17 +129,20 @@ public class TaskManager {
 
     // UPDATE
     public void update(Task task) {
-        Session session = factory.openSession();
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        try {
-            session.beginTransaction();
+            try {
+                session.merge(task);
+                transaction.commit();
+            } catch (Exception e) {
+                if (transaction.isActive()) {
 
-            session.merge(task);
-
-            session.getTransaction().commit();
-        } finally {
-            session.close();
+                }
+                throw e;
+            }
         }
+
     }
 
     // DELETE
