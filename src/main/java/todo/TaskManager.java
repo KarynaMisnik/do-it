@@ -147,19 +147,22 @@ public class TaskManager {
 
     // DELETE
     public void remove(Task task) {
-        Session session = factory.openSession();
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        try {
-            session.beginTransaction();
+            try {
+                Task t = session.get(Task.class, task.getId());
 
-            Task t = session.get(Task.class, task.getId());
-            if (t != null) {
-                session.remove(t);
+                if (t != null) {
+                    session.remove(t);
+                }
+                transaction.commit();
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
             }
-
-            session.getTransaction().commit();
-        } finally {
-            session.close();
         }
     }
 
