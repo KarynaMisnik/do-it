@@ -103,28 +103,23 @@ public class TaskManager {
 
     // READ
     public ArrayList<Task> getTasks() {
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        Session session = factory.openSession();
-        ArrayList<Task> tasks = new ArrayList<>();
+            try {
+                List<Task> result = session
+                        .createQuery("from Task", Task.class)
+                        .getResultList();
+                transaction.commit();
 
-        try {
-            session.beginTransaction();
-
-            List<Task> result = session
-                    .createQuery("from Task", Task.class)
-                    .getResultList();
-
-            tasks.addAll(result);
-
-            session.getTransaction().commit();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            session.close();
+                return new ArrayList<>(result);
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
+            }
         }
-
-        return tasks;
     }
 
     // UPDATE
