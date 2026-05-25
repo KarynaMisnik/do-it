@@ -161,25 +161,29 @@ public class TaskManager {
         }
     }
 
+    // ADD A COMMENT
     public void addCommentToTask(int taskId, String text) {
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        Session session = factory.openSession();
+            try {
+                Task task = session.get(Task.class, taskId);
 
-        try {
-            session.beginTransaction();
+                if (task != null) {
+                    Comment comment = new Comment(text);
+                    task.addComment(comment);
 
-            Task task = session.get(Task.class, taskId);
-
-            if (task != null) {
-                Comment comment = new Comment(text);
-                task.addComment(comment);
-
-                session.persist(task);
+                    session.persist(task);
+                }
+                transaction.commit();
+            } catch (Exception e) {
+                if (transaction.isActive())
+                    ;
+                {
+                    transaction.rollback();
+                }
+                throw e;
             }
-
-            session.getTransaction().commit();
-        } finally {
-            session.close();
         }
     }
 }
