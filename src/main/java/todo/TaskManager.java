@@ -7,6 +7,7 @@ import org.hibernate.Transaction;
 import todo.Category;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 
 public class TaskManager {
 
@@ -18,85 +19,103 @@ public class TaskManager {
 
     }
 
+    private <T> T executeInTransaction(Function<Session, T> operation) {
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
+
+            try {
+                T result = operation.apply(session);
+                transaction.commit();
+                return result;
+
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
+            }
+        }
+    }
+
     // CREATE
     public void add(Task task) {
 
-        Session session = factory.openSession();
+        try (Session session = factory.openSession()) {
+            Transaction transaction = session.beginTransaction();
 
-        try {
-            session.beginTransaction();
+            try {
 
-            System.out.println("TRYING TO ADD TASK: " + task.getTitle());
+                System.out.println("TRYING TO ADD TASK: " + task.getTitle());
 
-            // =========================
-            // USER
-            // =========================
-            User user = session.get(User.class, 1);
+                // =========================
+                // USER
+                // =========================
+                User user = session.get(User.class, 1);
 
-            if (user == null) {
-                user = new User("Default User");
-                session.persist(user);
-            }
-
-            task.setUser(user);
-
-            // =========================
-            // PRIORITY
-            // =========================
-            if (task.getPriority() != null) {
-
-                String level = task.getPriority().getLevel();
-
-                Priority p = session.createQuery(
-                        "from Priority where level = :level", Priority.class)
-                        .setParameter("level", level)
-                        .uniqueResult();
-
-                if (p == null) {
-                    p = new Priority(level);
-                    session.persist(p);
+                if (user == null) {
+                    user = new User("Default User");
+                    session.persist(user);
                 }
 
-                task.setPriority(p);
-            }
+                task.setUser(user);
 
-            // =========================
-            // CATEGORY
-            // =========================
-            List<Category> safeCategories = new ArrayList<>();
+                // =========================
+                // PRIORITY
+                // =========================
+                if (task.getPriority() != null) {
 
-            for (Category c : task.getCategories()) {
+                    String level = task.getPriority().getLevel();
 
-                Category existing = session.createQuery(
-                        "from Category where name = :name", Category.class)
-                        .setParameter("name", c.getName())
-                        .uniqueResult();
+                    Priority p = session.createQuery(
+                            "from Priority where level = :level", Priority.class)
+                            .setParameter("level", level)
+                            .uniqueResult();
 
-                if (existing == null) {
-                    session.persist(c);
-                    safeCategories.add(c);
-                } else {
-                    safeCategories.add(existing);
+                    if (p == null) {
+                        p = new Priority(level);
+                        session.persist(p);
+                    }
+
+                    task.setPriority(p);
                 }
+
+                // =========================
+                // CATEGORY
+                // =========================
+                List<Category> safeCategories = new ArrayList<>();
+
+                for (Category c : task.getCategories()) {
+
+                    Category existing = session.createQuery(
+                            "from Category where name = :name", Category.class)
+                            .setParameter("name", c.getName())
+                            .uniqueResult();
+
+                    if (existing == null) {
+                        session.persist(c);
+                        safeCategories.add(c);
+                    } else {
+                        safeCategories.add(existing);
+                    }
+                }
+
+                task.setCategories(safeCategories);
+
+                // =========================
+                // SAVE TASK
+                // =========================
+                session.persist(task);
+
+                transaction.commit();
+
+                System.out.println("TASK ADDED OK");
+
+            } catch (Exception e) {
+                if (transaction.isActive()) {
+                    transaction.rollback();
+                }
+                throw e;
             }
-
-            task.setCategories(safeCategories);
-
-            // =========================
-            // SAVE TASK
-            // =========================
-            session.persist(task);
-
-            session.getTransaction().commit();
-
-            System.out.println("TASK ADDED OK");
-
-        } catch (Exception e) {
-            System.out.println("ERROR WHILE ADDING:");
-            e.printStackTrace();
-            session.getTransaction().rollback(); // IMPORTANT FIX
-        } finally {
-            session.close();
         }
 
     }
